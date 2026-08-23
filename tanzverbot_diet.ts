@@ -19,17 +19,17 @@ const foodCalories: number[] = [137, 64, 271, 40, 297, 125, 482, 835, 37, 59];
 const foodServings: number[] = [4, 8, 4, 12, 1, 6, 2, 2, 25, 20];
 
 export function calcDateOnDiet(
-  currentWeightKg: number,
-  targetWeightKg: number,
-  heightM: number,
-  ageY: number,
-  sex: Sex,
+    currentWeightKg: number,
+    targetWeightKg: number,
+    heightInMeters: number,
+    age: number,
+    sex: Sex,
 ): number {
   const weightGainKg = targetWeightKg - currentWeightKg;
   if (weightGainKg < 0) {
     throw new Error(`This diet is for gaining weight, not loosing it!`);
   }
-  if (ageY < 16 || heightM < 1.5) {
+  if (age < 16 || heightInMeters < 1.5) {
     throw new Error(`You do not qualify for this kind of diet.`);
   }
   let dailyCaloriesOnDiet = 0;
@@ -38,20 +38,20 @@ export function calcDateOnDiet(
     const servings = foodServings[index] || 0;
     dailyCaloriesOnDiet += calories * servings;
   }
-  let dailyCaloriesBasicMetabolicRate = 0;
+  let dailyCaloriesBasicMetabolicRate: number;
   if (sex == Sex.Male) {
     dailyCaloriesBasicMetabolicRate = Math.ceil(
-      // Harris-Benedict-Formula (Male)
-      66.47 + 13.7 * currentWeightKg + 5.003 * heightM * 100.0 - 6.75 * ageY,
+        // Harris-Benedict-Formula (Male)
+        66.47 + 13.7 * currentWeightKg + 5.003 * heightInMeters * 100.0 - 6.75 * age,
     );
   } else {
     dailyCaloriesBasicMetabolicRate = Math.ceil(
-      // Harris-Benedict-Formula (Female)
-      655.1 + 9.563 * currentWeightKg + 1.85 * heightM * 100.0 - 4.676 * ageY,
+        // Harris-Benedict-Formula (Female)
+        655.1 + 9.563 * currentWeightKg + 1.85 * heightInMeters * 100.0 - 4.676 * age,
     );
   }
   const dailyExcessCalories =
-    dailyCaloriesOnDiet - dailyCaloriesBasicMetabolicRate;
+      dailyCaloriesOnDiet - dailyCaloriesBasicMetabolicRate;
   if (dailyExcessCalories <= 0) {
     throw new Error("This diet is not sufficient for you to gain weight.");
   }
